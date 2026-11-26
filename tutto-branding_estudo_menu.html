@@ -10,7 +10,7 @@ dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;background:#f8efdd;co
 <div class="daytabs" id="days" aria-label="Dias da semana"></div><select id="day" hidden></select>
 <div class="controls"><button id="reset">Restaurar sugestão do dia</button></div>
 <div class="controls" id="filters" aria-label="Filtrar estações"></div><p id="counts" aria-live="polite"></p>
-<div class="layout"><aside class="catalog"><h3>Catálogo de pratos</h3><button id="add-dish" type="button">+ Adicionar prato ou produto</button><p class="hint">Até 16 opções quentes e 10 frias por dia. Retire ou troque quantos itens quiser.</p><div class="catalog-list" id="choices"></div></aside><div><div id="detail" hidden></div><div id="display"></div></div></div>
+<div class="layout"><aside class="catalog"><h3>Catálogo de pratos</h3><button id="add-dish" type="button">+ Adicionar prato ou produto</button><p class="hint">Planejamento por dia: até 5 saladas, 4 bases e 5 guarnições. Selecione as proteínas conforme a programação.</p><div class="catalog-list" id="choices"></div></aside><div><div id="detail" hidden></div><div id="display"></div></div></div>
 <div class="week-export"><h3>Versões salvas</h3><p>Cada espaço guarda os sete dias, as fichas e as fotos neste navegador.</p><div class="controls"><label for="slot">Espaço</label><select id="slot"></select><button id="save-slot" disabled>Salvar</button><button id="load-slot" disabled>Carregar</button></div><p id="slot-status" role="status">Abrindo versões…</p><h3>Programação semanal</h3><p>As escolhas de cada dia ficam salvas neste navegador. Exporte os sete dias em um único arquivo.</p><div class="controls"><button id="export">Exportar cardápio · CSV</button><button id="print">Imprimir semana / PDF</button></div></div></section>
 <h2>Da cozinha ao balcão</h2><div class="notes">
 <article><h3>Ilhas de alta rotatividade</h3><p>Planejar até 14–16 cubas quentes e 8–10 opções frias conforme a demanda. Começar com uma exposição enxuta e repor em pequenas levas, em GN 1/2 ou GN 1/3 conforme o equipamento e a saída do prato. Usar bowls inclinados e travessas rasas no frio, com conservação adequada.</p></article>
@@ -19,58 +19,16 @@ dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;background:#f8efdd;co
 <article><h3>Fichas do Chef Gustavo</h3><p>Registrar rendimento, porção, custo por porção, tamanho da leva, horário de saída, parâmetros de conservação e alergênicos. Durante o piloto, medir sobras, frequência de reposição e tempo de espera. Cruzar os dados com vendas para ajustar o CMV e a escala da grelha.</p></article>
 <article><h3>Do almoço ao happy hour</h3><p>Compartilhar a chopeira e uma seleção curta de vinhos em taça com o serviço noturno. Definir as sobremesas da semana após testar rendimento e saída. As opções exibidas no simulador são propostas para degustação.</p></article></div>
 <footer><a href="./">Voltar à identidade Tutto</a></footer></main><article id="print-week" hidden></article>
-<dialog id="editor"><form id="dish-form"><h2>Ficha do prato</h2><label id="new-station" hidden style="display:none">Estação<select name="station"></select></label><label>Nome<input name="name" required></label><label>Descrição / serviço<textarea name="note"></textarea></label><label>Ingredientes<textarea name="ingredients"></textarea></label><label>Modo de preparo<textarea name="process"></textarea></label><label>Alergênicos, rendimento e outras observações<textarea name="extra"></textarea></label><label>Foto do prato<input name="photoFile" type="file" accept="image/*"></label><label><span><input name="removePhoto" type="checkbox"> Remover foto atual</span></label><p id="edit-status" role="status"></p><div class="controls"><button>Salvar ficha</button><button type="button" id="cancel-edit">Cancelar</button></div></form></dialog><script>
+<dialog id="editor"><form id="dish-form"><h2>Ficha do prato</h2><label id="new-station" hidden style="display:none">Estação<select name="station"></select></label><label>Nome<input name="name" required></label><label>Descrição / serviço<textarea name="note"></textarea></label><label>Ingredientes<textarea name="ingredients"></textarea></label><label>Modo de preparo<textarea name="process"></textarea></label><label>Equipamentos e Utensílios<textarea name="equipment"></textarea></label><label>Alergênicos, rendimento e outras observações<textarea name="extra"></textarea></label><label>Foto do prato<input name="photoFile" type="file" accept="image/*"></label><label><span><input name="removePhoto" type="checkbox"> Remover foto atual</span></label><p id="edit-status" role="status"></p><div class="controls"><button>Salvar ficha</button><button type="button" id="cancel-edit">Cancelar</button></div></form></dialog><script>
 const days=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
-const groups=['Estação fresca','Ilha quente','Grelha sob pedido','Bebidas','Sobremesas'];
-const icons=['🥗','♨','🔥','🍷','🍮'];
-const colors=['#7b9948','#b77a39','#a44f36','#a55356','#b99161'];
-const dishes=[
-[
-['Alface crespa','Servir em bowl inclinado. Repor folhas secas e crocantes.'],
-['Alface americana','Separar da crespa e repor em volumes pequenos.'],
-['Vinagrete da casa','Corte brunoise uniforme. Repor em travessa rasa.'],
-['Coleslaw de repolho','Manter crocância e finalizar em pequenas levas.'],
-['Salada de batatas pequenas','Alterna com a maionese tradicional.','0246'],
-['Maionese tradicional','Alterna com a salada de batatas pequenas.','135'],
-['Batata-doce com ervas e mostarda','Cortar em pedaços uniformes e finalizar com ervas.'],
-['Salada de frios','Queijos, presunto ou peito de peru, azeitonas, ervas e azeite.'],
-['Tomates com manjericão','Sugestão para completar a estação fresca.'],
-['Legumes marinados','Sugestão de rotação para o fim de semana.','56']
-],[
-['Arroz branco','Soltinho, em levas pequenas.'],
-['Arroz integral com brócolis','Repor em cuba pequena para preservar a textura.'],
-['Feijão de caldo da casa','Caldo grosso e tempero da casa.'],
-['Couve refogada','Corte fino e reposição curta para preservar cor e textura.'],
-['Feijão tropeiro','Especial de quarta e sexta na sugestão inicial.','24'],
-['Risotto de carne seca à Tutto','Assinatura diária. Testar textura ao longo de cada leva.'],
-['Escondidinho de carne seca','Assinatura diária. Repor em travessas pequenas para preservar o gratinado.'],
-['Strogonoff de filé','Alterna com frango. Batata palha extrafina à parte.','0246'],
-['Strogonoff de frango','Alterna com filé. Batata palha extrafina à parte.','135'],
-['Parmegiana bovina','Levas pequenas para preservar crosta e queijo derretido.','24'],
-['Parmegiana de frango','Levas pequenas para preservar crosta e queijo derretido.','13'],
-['Lasanha rústica','Especial de fim de semana.','56']
-],[
-['Picanha na crosta de alho e parmesão','Finalizar a crosta na hora.'],
-['Bife de ancho ou chorizo','Escolher o corte conforme custo, oferta e rendimento.'],
-['Filé de frango Maromba','Opção para o público da academia FullTime. Padronizar a porção.'],
-['Bife à cavalo','Bife na chapa com ovo de gema mole, conforme procedimento aprovado.']
-],[
-['Sucos naturais','Expor sabores do dia em jarras identificadas.'],
-['Sodas italianas','Seleção curta com preparo sob pedido.'],
-['Coca-Cola e Guaraná','Linha de refrigerantes.'],
-['Chopp artesanal','Usar a mesma chopeira do happy hour.'],
-['Vinho em taça','Carta enxuta para almoço e serviço noturno.']
-],[
-['Pudim da casa','Proposta para teste de rendimento e aceitação.'],
-['Tiramisù em copo','Proposta de sobremesa porcionada para o fim de semana.','56']
-]];
+const groups=["Saladas","Bases","Guarnições","Proteínas","Bebidas","Sobremesas"]; const icons=["🥗","♨","🥘","🔥","🍷","🍮"]; const colors=["#7b9948","#b77a39","#8f7d43","#a44f36","#a55356","#b99161"]; const dishes=[[["Maionese","Tradicional salada de batatas com maionese cremosa e tempero especial da casa",""],["Salada de queijo cottage e tomate-cereja","Salada de queijo cottage com tomate-cereja, sal, pimenta-do-reino e creme balsâmico.",""],["Coleslaw","Salada refrescante de repolho e cenoura com molho cremoso levemente adocicado.",""],["Legumes Marinados","Legumes selecionados marinados em azeite, ervas frescas e especiarias.",""],["Legumes no vapor","Brócolis, cenoura e abobrinha.",""],["Salada de ovo de codorna com cebola roxa e tomate-cereja","Ovos de codorna cozidos e selecionados com tempero suave.",""],["Salada de batatas pequenas ao molho pesto","Batatas selecionadas temperadas com ervas finas e um toque de azeite extravirgem.",""],["Salada de folhas","Mix de folhas frescas.",""],["Salada de Frios","Mix de presunto e muçarela selecionados com tempero especial.",""],["Tomates Confit","Tomates-cereja assados lentamente com azeite, ervas frescas e dente de alho.",""],["Vinagrete","Mix refrescante de tomate, cebola e pimentão temperado com azeite e especiarias.",""],["Palmito com chilli flakes e especiarias","Salada de palmito com chilli flakes (pimenta em flocos).",""],["Picles de pepino com gergelim e salsinha","Picles de pepino em conserva com gergelim e salsinha.",""],["Salada de tomate-cereja com pepino, azeitona e creme de ricota","Salada cremosa de tomate-cereja, pepino, azeitona e creme de ricota.",""],["Salada de repolhos com abacaxi e molho de iogurte natural","Salada de repolhos temperados com sal e páprica defumada, abacaxi e molho de iogurte natural.",""],["Salada de grão-de-bico","Salada de grão-de-bico cozido e temperado.",""]],[["Arroz branco","Soltinho, em levas pequenas.",""],["Arroz Integral com Brócolis","Arroz integral selecionado preparado com floretes de brócolis frescos.",""],["Feijão de Caldo","Feijão carioca cozido com tempero caseiro de alho e cebola.",""],["Feijão Tropeiro","Feijão com farinha de mandioca, linguiça, bacon, ovos e temperos tradicionais.",""],["Feijoada","Feijoada completa com carnes nobres cozidas no feijão preto temperado.",""],["Macarrão alho e óleo","Al dente, alho dourado.",""],["Arroz Chinês (Tipo Biro Biro)","Arroz pré-cozido frito no wok com cebola, vegetais, ovos, camarão ou frango.",""],["Spaghetti integral com alho-poró, manjericão e cebolinha","Spaghetti integral no azeite de oliva com alho-poró, manjericão e cebolinha.",""]],[["Purê de batata","Cremoso, com manteiga.",""],["Purê de batata doce","Purê de batata-doce com manteiga, leite, sal e pimenta-do-reino.",""],["Purê de abóbora","Purê de abóbora com creme de leite, sal e pimenta-do-reino.",""],["Batata-doce com ervas","Cubos de batata-doce assados com mix de ervas finas e um toque de azeite.",""],["Couve Refogada no alho","Couve fresquinha refogada no alho e azeite, com corte fino e ponto perfeito.",""],["Escondidinho de Carne Seca","Cremoso purê de mandioca recheado com carne seca desfiada e gratinado com queijo.",""],["Farofa de ovos com couve","Farofa crocante preparada com ovos frescos e lâminas de couve refogada.",""],["Lasanha de ragu à bolonhesa","Camadas de massa fresca intercaladas com ragu de carne suculento e queijo derretido.",""],["Macarronese","Massa parafuso cremosa com maionese, vegetais frescos e temperos especiais.",""],["Risotto de Camarão","Arroz arbóreo cremoso preparado com camarões selecionados e um toque de ervas frescas.",""],["Risotto de Carne Seca","Arroz cremoso preparado com carne seca desfiada e um toque especial de manteiga de garrafa.",""],["Legumes Salteados","Legumes variados salteados.",""],["Mandioca na manteiga de garrafa com linguiça","Mandioca frita ou assada (tipo air fryer) com linguiça toscana acebolada.",""],["Risotto de Linguiça","Risotto cremoso de linguiça toscana flambada na cachaça mineira.",""],["Lasanha Parmigiana al ragù (beringela)","Parmigiana (receita italiana) de beringela e ragù de carne bovina e suína gratinada com parmesão.",""],["Couve-flor gratinada","Couve-flor ao molho Tutto (tipo bechamel com especiarias) gratinada.",""]],[["Filé de Tilápia Assado com verduras","Filé de tilápia temperado com ervas finas e assado ao forno para manter a suculência.",""],["Carne de panela com batatas e legumes","Suculenta carne bovina cozida lentamente com batatas macias e legumes selecionados.",""],["Contrafilé","Contrafilé bovino suculento grelhado na chapa com tempero caseiro.",""],["Filé de frango empanado","Crosta dourada, porção de filé.",""],["Filé de frango grelhado","Peito de frango grelhado e temperado com ervas finas.",""],["Picanha","Picanha grelhada ao ponto com corte nobre e suculência garantida.",""],["Sobrecoxa de Frango Assada ao molho de mostarda","Sobrecoxa de frango suculenta assada lentamente com tempero caseiro especial.",""],["Strogonoff de Filé Mignon","Cubos de filé mignon em molho cremoso com cogumelos frescos.",""],["Strogonoff de frango","Molho cremoso, batata palha à parte.",""],["Moqueca de peixe baiana","Cozido brasileiro de postas de peixe branco preparadas em camadas com tomate, cebola, pimentão e coentro em caldo rico de leite de coco e azeite de dendê.",""],["Suflê de ricota com frango","Suflê leve de ricota recheado com frango desfiado.",""],["Lagarto recheado ao molho madeira","Lagarto recheado com cenoura e bacon ao molho madeira.",""],["Camarão gratinado","Camarão ao molho Tutto (tipo bechamel com queijos e especiarias) gratinado.",""],["Kibe de carne com limão","Kibes preparados em air fryer e acompanhados de limão.",""],["Bife de boi grelhado acebolado","Bife de boi grelhado acebolado.",""],["Filé de coxa recheada com linguiça e ricota","Filé de coxa recheada com linguiça e ricota assada.",""],["Salmão ao molho de Maracujá","Salmão grelhado ao molho de laranja agridoce.",""]],[["Sucos naturais","Expor sabores do dia em jarras identificadas."],["Sodas italianas","Seleção curta com preparo sob pedido."],["Coca-Cola e Guaraná","Linha de refrigerantes."],["Chopp artesanal","Usar a mesma chopeira do happy hour."],["Vinho em taça","Carta enxuta para almoço e serviço noturno."]],[["Pudim da casa","Proposta para teste de rendimento e aceitação."],["Tiramisù em copo","Proposta de sobremesa porcionada para o fim de semana.","56"]]];
 let edits={};
 try{edits=JSON.parse(localStorage.getItem('tutto-dishes-v1'))||{}}catch{}
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const baseCatalog=dishes.flatMap((list,group)=>list.map(([name,note,rotation='0123456'],index)=>({id:group+'-'+index,name,note,rotation,group})));
-const catalog=[];
+const normalizeName=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); const dishId=name=>'dish-'+normalizeName(name).replace(/\\s+/g,'-'); const baseCatalog=dishes.flatMap((list,group)=>list.map(([name,note,rotation='0123456'])=>({id:dishId(name),name,note,rotation,group}))); const legacyDishNames=[["Alface crespa","Alface americana","Vinagrete da casa","Coleslaw de repolho","Salada de batatas pequenas","Maionese tradicional","Batata-doce com ervas e mostarda","Salada de frios","Tomates com manjericão","Legumes marinados"],["Arroz branco","Arroz integral com brócolis","Feijão de caldo da casa","Couve refogada","Feijão tropeiro","Risotto de carne seca à Tutto","Escondidinho de carne seca","Strogonoff de filé","Strogonoff de frango","Parmegiana bovina","Parmegiana de frango","Lasanha rústica"],["Picanha na crosta de alho e parmesão","Bife de ancho ou chorizo","Filé de frango Maromba","Bife à cavalo"],["Sucos naturais","Sodas italianas","Coca-Cola e Guaraná","Chopp artesanal","Vinho em taça"],["Pudim da casa","Tiramisù em copo"]]; const legacyAliases={'alface crespa':'Salada de folhas','alface americana':'Salada de folhas','vinagrete da casa':'Vinagrete','coleslaw de repolho':'Coleslaw','salada de batatas pequenas':'Salada de batatas pequenas ao molho pesto','maionese tradicional':'Maionese','batata doce com ervas e mostarda':'Batata-doce com ervas','feijao de caldo da casa':'Feijão de Caldo','couve refogada':'Couve Refogada no alho','risotto de carne seca a tutto':'Risotto de Carne Seca','strogonoff de file':'Strogonoff de Filé Mignon'}; const legacyIdMap={}; legacyDishNames.forEach((list,group)=>list.forEach((name,index)=>{const target=legacyAliases[normalizeName(name)]||name;const entry=baseCatalog.find(d=>normalizeName(d.name)===normalizeName(target));if(entry)legacyIdMap[group+'-'+index]=entry.id;}));
+if(!localStorage.getItem('tutto-dishes-v2')){const oldEdits=(()=>{try{return JSON.parse(localStorage.getItem('tutto-dishes-v1'))||{}}catch{return {}}})();const groupMap=[0,1,3,4,5];edits={};for(const [id,value] of Object.entries(oldEdits)){if(id.startsWith('custom-')){const group=Number.isInteger(value.group)?groupMap[value.group]??value.group:value.group;edits[id]={...value,group};}}try{localStorage.setItem('tutto-dishes-v2',JSON.stringify(edits))}catch{}} const catalog=[];
 const editor=document.querySelector('#editor'), form=document.querySelector('#dish-form');
-const fields=['name','note','ingredients','process','extra'];
+const fields=['name','note','ingredients','process','equipment','extra'];
 function rebuildCatalog(){
  catalog.splice(0,catalog.length,...baseCatalog.map(dish=>({...dish,...edits[dish.id]})));
  for(const [id, values] of Object.entries(edits)){
@@ -128,12 +86,12 @@ form.onsubmit=async event=>{
 const day=document.querySelector('#day'), display=document.querySelector('#display'), choices=document.querySelector('#choices'), detail=document.querySelector('#detail'), filters=document.querySelector('#filters');
 let filter=-1, opened=null;
 let plans={};
-try{plans=JSON.parse(localStorage.getItem('tutto-menu-v1'))||{}}catch{}
+try{plans=JSON.parse(localStorage.getItem('tutto-menu-v2'))||{}}catch{}
 days.forEach((name,index)=>day.add(new Option(name,index)));
-const limits={0:10,1:16};
+const limits={0:5,1:4,2:5};
 const defaults=(index)=>catalog.filter(dish=>dish.rotation.includes(String(index))).map(dish=>dish.id);
 const selected=(index=day.value)=>Array.isArray(plans[index])?plans[index]:defaults(index);
-function save(ids){plans[day.value]=ids;try{localStorage.setItem('tutto-menu-v1',JSON.stringify(plans))}catch{}}
+function save(ids){plans[day.value]=ids;try{localStorage.setItem('tutto-menu-v2',JSON.stringify(plans))}catch{}}
 const palettes=[
  ['#32541e','#68973e','#94ad59','#b4c873'],['#4b681c','#819342','#b8c25d','#d0d484'],['#8c3421','#d95830','#e4a03a','#749546'],['#798341','#d8d3a0','#79544f','#e6dfaf'],['#a57c42','#dcb572','#efcb8e','#71823c'],['#b58c58','#d9c19c','#eee2b8','#878e4c'],['#925021','#e08237','#e5ae60','#64783b'],['#6d522b','#cd8a71','#e3b967','#858143'],['#752818','#c13e2a','#e36545','#617f36'],['#60522d','#7e8d43','#9d9551','#cfb273']
 ];
@@ -164,7 +122,7 @@ function render(){
  const ids=selected();
  const active=ids.map(id=>catalog.find(d=>d.id===id)).filter(Boolean);
  const count=groups.map((_,group)=>active.filter(d=>d.group===group).length);
- document.querySelector('#counts').textContent=days[day.value]+' · '+count[1]+'/16 quentes · '+count[0]+'/10 frias · '+active.length+' opções no total';
+ document.querySelector('#counts').textContent=days[day.value]+' · Saladas '+count[0]+'/5 · Bases '+count[1]+'/4 · Guarnições '+count[2]+'/5 · '+count[3]+' proteínas · '+active.length+' opções no total';
  choices.innerHTML=groups.map((name,group)=>'<fieldset '+(filter>=0&&filter!==group?'hidden':'')+'><legend>'+name+'</legend>'+catalog.filter(d=>d.group===group).map(d=>'<label><input type="checkbox" value="'+d.id+'" '+(ids.includes(d.id)?'checked':count[group]>=limits[group]?'disabled':'')+'><span>'+escapeHtml(d.name)+'</span></label><button type="button" class="hint" data-edit="'+d.id+'">Editar ficha</button>').join('')+'</fieldset>').join('');
  display.innerHTML=groups.map((name,group)=>{
  if(filter>=0&&filter!==group)return '';
@@ -173,7 +131,7 @@ function render(){
  }).join('');
  const dish=active.find(d=>d.id===opened);
  detail.hidden=!dish;
- if(dish)detail.innerHTML='<strong>'+escapeHtml(dish.name)+'</strong>'+[['Descrição',dish.note],['Ingredientes',dish.ingredients],['Modo de preparo',dish.process],['Observações',dish.extra]].filter(([,value])=>value).map(([label,value])=>'<p class="dish-info"><b>'+label+'</b><br>'+escapeHtml(value)+'</p>').join('')+'<button type="button" data-edit="'+dish.id+'">Editar ficha</button> <button id="remove" type="button">Retirar do dia</button>';
+ if(dish)detail.innerHTML='<strong>'+escapeHtml(dish.name)+'</strong>'+[['Descrição',dish.note],['Ingredientes',dish.ingredients],['Modo de preparo',dish.process],['Equipamentos e Utensílios',dish.equipment],['Observações',dish.extra]].filter(([,value])=>value).map(([label,value])=>'<p class="dish-info"><b>'+label+'</b><br>'+escapeHtml(value)+'</p>').join('')+'<button type="button" data-edit="'+dish.id+'">Editar ficha</button> <button id="remove" type="button">Retirar do dia</button>';
  added=null;
  updateButtons();
 }
