@@ -1,0 +1,286 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estudo de Menu · Tutto</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8efdd;color:#38231e;font:16px/1.6 system-ui,sans-serif}main,nav{max-width:1160px;margin:auto;padding:20px}nav{display:flex;justify-content:space-between;gap:12px}a{color:inherit}header{background:#971f22;color:#fff2d9;padding:clamp(28px,7vw,95px);border-radius:5px}h1,h2,h3{font-family:Georgia,serif;line-height:1.1;margin:.4em 0}h1{font-size:clamp(3rem,9vw,7rem)}h2{font-size:clamp(2rem,5vw,3.8rem)}header p{max-width:55ch}.eyebrow{font-size:.77rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase}.board{margin:36px 0;background:#43482e;color:#fff2d9;padding:clamp(14px,4vw,46px);border-radius:5px}button,select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;padding:.45em .75em;cursor:pointer}select option{color:#38231e;background:#fff2d9}button[aria-pressed=true]{background:#fff2d9;color:#43482e}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}.station{margin:30px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:12px}.pan{display:grid;gap:8px;text-align:left;background:#fcf0d7;color:#38231e;border:0;padding:10px;font-weight:700}.pan small{font-weight:500}.tray{display:grid;place-items:center;position:relative;overflow:hidden;height:78px;background:radial-gradient(ellipse at 40% 38%,var(--dish),#332718);border:6px ridge #b6b1a4;border-radius:11px;box-shadow:inset 0 1px 11px #362416}.tray::after{content:"";position:absolute;inset:0;background:linear-gradient(148deg,#faf5e9,#8c8880 55%,#dedcd1);transform-origin:top;animation:open .65s ease-out both}.tray span{z-index:1;color:white;text-shadow:0 1px 4px #000;font-size:29px}.pan[aria-expanded=true]{outline:3px solid #f6d683}.pan[aria-expanded=true] .tray::after{animation:close .4s reverse both}@keyframes open{from{transform:translateY(0)}to{transform:translateY(-105%)}}@keyframes close{from{transform:translateY(0)}to{transform:translateY(-105%)}}@media(prefers-reduced-motion:reduce){.tray::after{animation:none;transform:translateY(-105%)}.pan[aria-expanded=true] .tray::after{animation:none}}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.notes article{background:#efe0c7;padding:20px;border-top:4px solid #971f22}#detail{background:#fff2d9;color:#38231e;padding:14px;margin:14px 0}footer{padding:30px 0}.edit{padding:12px 0}.edit label{display:inline-block;margin:4px 12px 4px 0}.pan:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d7a139;outline-offset:3px}
+
+.board{background:#34392b}.layout{display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,2.45fr);gap:22px}.catalog{background:#f8efdd;color:#38231e;border-radius:6px;padding:14px;align-self:start}.catalog h3{margin-top:0}.catalog fieldset{border:0;padding:0;margin:10px 0}.catalog legend{font-weight:800}.catalog label{display:flex;align-items:center;gap:7px;padding:5px 0;margin:0}.catalog input{accent-color:#971f22;flex:none}.catalog fieldset[hidden]{display:none}.station{margin:0 0 18px}.station h3{margin:0 0 8px}.grid{background:repeating-linear-gradient(90deg,#282522 0 3px,#302c28 4px 7px);padding:12px;border:3px solid #79736b;border-radius:10px;box-shadow:inset 0 0 15px #000;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}.pan{min-width:0;background:#171612;color:#fff2d9;border:1px solid #736c61;padding:6px;border-radius:8px;align-content:start;font-size:.87rem;line-height:1.3}.tray{height:auto;aspect-ratio:1.35;display:block;border:6px ridge #c7c4ba;background:#49443a;box-shadow:0 3px 6px #000}.tray::after{content:none}.tray svg{display:block;width:100%;height:100%}.pan.enter{animation:place .38s ease-out both}.pan:hover{border-color:#f6d683}@keyframes place{from{opacity:.15;transform:translateY(-9px) scale(.92)}to{opacity:1;transform:none}}.daytabs{display:flex;flex-wrap:wrap;gap:5px}.daytabs button{flex:1}.week-export{border-top:1px solid #a8a995;padding-top:18px;margin-top:25px}.week-export button{background:#f8efdd;color:#38231e;font-weight:800}.label-strip{display:flex;justify-content:space-between;gap:4px;padding:4px}.label-strip small{color:#e8c797;white-space:nowrap}.hint{font-size:.85rem}.catalog-list{max-height:560px;overflow:auto}.catalog input:disabled+span{opacity:.55}#detail{border-left:4px solid #971f22}@media(max-width:720px){.layout{grid-template-columns:1fr}.catalog-list{max-height:240px}}@media(prefers-reduced-motion:reduce){.pan.enter{animation:none}}@media print{body.print-week>nav,body.print-week>main{display:none}#print-week:not([hidden]){display:block}#print-week section{break-inside:avoid}#print-week ul{margin-top:0}body.print-week{background:white;color:black;font-size:11pt}}
+dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;background:#f8efdd;color:#38231e;border:2px solid #971f22;border-radius:8px;padding:22px}dialog::backdrop{background:#0009}dialog label{display:grid;margin:8px 0;gap:3px}dialog input,dialog textarea{font:inherit;padding:6px}dialog textarea{min-height:55px}.tray img{width:100%;height:100%;object-fit:cover}.dish-info{white-space:pre-wrap}</style>
+<nav><a href="./">← Tutto · Identidade</a><a href="#buffet">Ir para o buffet ↓</a><a href="./tutto-branding_estudo_menu.html#buffet" style="margin-left:12px">Simulador</a></nav>
+<main><header><div class="eyebrow">Tutto Ristorante · Galeria Shopping · Bocaiúva</div><h1>Estudo de Menu</h1><p>Clássicos de casa, ilhas gastronômicas em pequenas levas e grelha finalizada na hora. A variedade acontece ao longo da semana.</p></header>
+<section class="board" id="buffet"><div class="eyebrow">Planejamento semanal · Vista superior</div><h2>Monte o buffet</h2><p>Escolha um dia e marque os pratos no catálogo. Cada escolha ocupa uma posição na bancada. Clique na cuba para ver a nota de serviço ou retirar o prato.</p>
+<div class="daytabs" id="days" aria-label="Dias da semana"></div><select id="day" hidden></select>
+<div class="controls"><button id="reset">Restaurar sugestão do dia</button></div>
+<div class="controls" id="filters" aria-label="Filtrar estações"></div><p id="counts" aria-live="polite"></p>
+<div class="layout"><aside class="catalog"><h3>Catálogo de pratos</h3><button id="add-dish" type="button">+ Adicionar prato ou produto</button><p class="hint">Até 16 opções quentes e 10 frias por dia. Retire ou troque quantos itens quiser.</p><div class="catalog-list" id="choices"></div></aside><div><div id="detail" hidden></div><div id="display"></div></div></div>
+<div class="week-export"><h3>Versões salvas</h3><p>Cada espaço guarda os sete dias, as fichas e as fotos neste navegador.</p><div class="controls"><label for="slot">Espaço</label><select id="slot"></select><button id="save-slot" disabled>Salvar</button><button id="load-slot" disabled>Carregar</button></div><p id="slot-status" role="status">Abrindo versões…</p><h3>Programação semanal</h3><p>As escolhas de cada dia ficam salvas neste navegador. Exporte os sete dias em um único arquivo.</p><div class="controls"><button id="export">Exportar cardápio · CSV</button><button id="print">Imprimir semana / PDF</button></div></div></section>
+<h2>Da cozinha ao balcão</h2><div class="notes">
+<article><h3>Ilhas de alta rotatividade</h3><p>Planejar até 14–16 cubas quentes e 8–10 opções frias conforme a demanda. Começar com uma exposição enxuta e repor em pequenas levas, em GN 1/2 ou GN 1/3 conforme o equipamento e a saída do prato. Usar bowls inclinados e travessas rasas no frio, com conservação adequada.</p></article>
+<article><h3>O que observar nas referências</h3><p>Ráscal orienta o estudo de frescor, massas e finalização na hora. NB Steak e Fogo de Chão inspiram saladas compostas, frios e montagem cuidadosa. Para o Tutto, traduzir essas referências em menos itens simultâneos, apresentação limpa e rotação semanal.</p></article>
+<article><h3>Grelha premium</h3><p>Com 17,09 m² de cozinha de produção, comparar charbroiler a gás e chapa de alta temperatura com a infraestrutura do shopping. Validar exaustão, carga e fluxo antes da compra. No mesmo balcão da pesagem, registrar o corte e entregar por senha. Testar 3–5 minutos como meta de fila e preparo, conforme corte, ponto e capacidade.</p></article>
+<article><h3>Fichas do Chef Gustavo</h3><p>Registrar rendimento, porção, custo por porção, tamanho da leva, horário de saída, parâmetros de conservação e alergênicos. Durante o piloto, medir sobras, frequência de reposição e tempo de espera. Cruzar os dados com vendas para ajustar o CMV e a escala da grelha.</p></article>
+<article><h3>Do almoço ao happy hour</h3><p>Compartilhar a chopeira e uma seleção curta de vinhos em taça com o serviço noturno. Definir as sobremesas da semana após testar rendimento e saída. As opções exibidas no simulador são propostas para degustação.</p></article></div>
+<footer><a href="./">Voltar à identidade Tutto</a></footer></main><article id="print-week" hidden></article>
+<dialog id="editor"><form id="dish-form"><h2>Ficha do prato</h2><label id="new-station" hidden style="display:none">Estação<select name="station"></select></label><label>Nome<input name="name" required></label><label>Descrição / serviço<textarea name="note"></textarea></label><label>Ingredientes<textarea name="ingredients"></textarea></label><label>Modo de preparo<textarea name="process"></textarea></label><label>Alergênicos, rendimento e outras observações<textarea name="extra"></textarea></label><label>Foto do prato<input name="photoFile" type="file" accept="image/*"></label><label><span><input name="removePhoto" type="checkbox"> Remover foto atual</span></label><p id="edit-status" role="status"></p><div class="controls"><button>Salvar ficha</button><button type="button" id="cancel-edit">Cancelar</button></div></form></dialog><script>
+const days=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const groups=['Estação fresca','Ilha quente','Grelha sob pedido','Bebidas','Sobremesas'];
+const icons=['🥗','♨','🔥','🍷','🍮'];
+const colors=['#7b9948','#b77a39','#a44f36','#a55356','#b99161'];
+const dishes=[
+[
+['Alface crespa','Servir em bowl inclinado. Repor folhas secas e crocantes.'],
+['Alface americana','Separar da crespa e repor em volumes pequenos.'],
+['Vinagrete da casa','Corte brunoise uniforme. Repor em travessa rasa.'],
+['Coleslaw de repolho','Manter crocância e finalizar em pequenas levas.'],
+['Salada de batatas pequenas','Alterna com a maionese tradicional.','0246'],
+['Maionese tradicional','Alterna com a salada de batatas pequenas.','135'],
+['Batata-doce com ervas e mostarda','Cortar em pedaços uniformes e finalizar com ervas.'],
+['Salada de frios','Queijos, presunto ou peito de peru, azeitonas, ervas e azeite.'],
+['Tomates com manjericão','Sugestão para completar a estação fresca.'],
+['Legumes marinados','Sugestão de rotação para o fim de semana.','56']
+],[
+['Arroz branco','Soltinho, em levas pequenas.'],
+['Arroz integral com brócolis','Repor em cuba pequena para preservar a textura.'],
+['Feijão de caldo da casa','Caldo grosso e tempero da casa.'],
+['Couve refogada','Corte fino e reposição curta para preservar cor e textura.'],
+['Feijão tropeiro','Especial de quarta e sexta na sugestão inicial.','24'],
+['Risotto de carne seca à Tutto','Assinatura diária. Testar textura ao longo de cada leva.'],
+['Escondidinho de carne seca','Assinatura diária. Repor em travessas pequenas para preservar o gratinado.'],
+['Strogonoff de filé','Alterna com frango. Batata palha extrafina à parte.','0246'],
+['Strogonoff de frango','Alterna com filé. Batata palha extrafina à parte.','135'],
+['Parmegiana bovina','Levas pequenas para preservar crosta e queijo derretido.','24'],
+['Parmegiana de frango','Levas pequenas para preservar crosta e queijo derretido.','13'],
+['Lasanha rústica','Especial de fim de semana.','56']
+],[
+['Picanha na crosta de alho e parmesão','Finalizar a crosta na hora.'],
+['Bife de ancho ou chorizo','Escolher o corte conforme custo, oferta e rendimento.'],
+['Filé de frango Maromba','Opção para o público da academia FullTime. Padronizar a porção.'],
+['Bife à cavalo','Bife na chapa com ovo de gema mole, conforme procedimento aprovado.']
+],[
+['Sucos naturais','Expor sabores do dia em jarras identificadas.'],
+['Sodas italianas','Seleção curta com preparo sob pedido.'],
+['Coca-Cola e Guaraná','Linha de refrigerantes.'],
+['Chopp artesanal','Usar a mesma chopeira do happy hour.'],
+['Vinho em taça','Carta enxuta para almoço e serviço noturno.']
+],[
+['Pudim da casa','Proposta para teste de rendimento e aceitação.'],
+['Tiramisù em copo','Proposta de sobremesa porcionada para o fim de semana.','56']
+]];
+let edits={};
+try{edits=JSON.parse(localStorage.getItem('tutto-dishes-v1'))||{}}catch{}
+const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const baseCatalog=dishes.flatMap((list,group)=>list.map(([name,note,rotation='0123456'],index)=>({id:group+'-'+index,name,note,rotation,group})));
+const catalog=[];
+const editor=document.querySelector('#editor'), form=document.querySelector('#dish-form');
+const fields=['name','note','ingredients','process','extra'];
+function rebuildCatalog(){
+ catalog.splice(0,catalog.length,...baseCatalog.map(dish=>({...dish,...edits[dish.id]})));
+ for(const [id, values] of Object.entries(edits)){
+ if(id.startsWith('custom-')&&Number.isInteger(values.group)&&groups[values.group])catalog.push({...values,id,rotation:''});
+}
+}
+rebuildCatalog();
+const stationLabel=document.querySelector('#new-station');
+groups.forEach((name,index)=>form.elements.station.add(new Option(name,index)));
+let editing;
+document.querySelector('#add-dish').onclick=()=>editDish();
+function editDish(id){
+ editing=id?catalog.find(d=>d.id===id):null;
+ form.reset();
+ stationLabel.style.display=editing?'none':'grid';
+ stationLabel.hidden=Boolean(editing);
+ if(!editing&&filter>=0)form.elements.station.value=filter;
+ for(const key of fields)form.elements[key].value=editing?.[key]??'';
+ document.querySelector('#edit-status').textContent='';
+ editor.showModal();
+}
+document.querySelector('#cancel-edit').onclick=()=>editor.close();
+form.onsubmit=async event=>{
+ event.preventDefault();
+ const isNew=!editing;
+ const group=Number(form.elements.station.value);
+ const dish=editing??{id:'custom-'+crypto.randomUUID(),group,rotation:''};
+ const button=form.querySelector('button');
+ button.disabled=true;
+ try{
+ const values=Object.fromEntries(fields.map(key=>[key,form.elements[key].value.trim()]));
+ if(!values.name)throw Error('Preencha o nome do prato.');
+ values.photo=form.elements.removePhoto.checked?'':dish.photo||'';
+ const file=form.elements.photoFile.files[0];
+ if(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,640/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+ bitmap.close();values.photo=canvas.toDataURL('image/jpeg',.78);
+ }
+ if(dish.id.startsWith('custom-'))values.group=dish.group;
+ const next={...edits,[dish.id]:values};
+ localStorage.setItem('tutto-dishes-v1',JSON.stringify(next));
+ edits=next;Object.assign(dish,values);
+ if(isNew){
+ catalog.push(dish);
+ if(filter>=0&&filter!==dish.group)filters.children[0].click();
+ }
+ editor.close();render();
+ }catch(error){document.querySelector('#edit-status').textContent=error.name==='QuotaExceededError'?'O navegador está sem espaço. Tente uma foto menor ou remova fotos antigas.':error.message;}
+ finally{button.disabled=false}
+};
+const day=document.querySelector('#day'), display=document.querySelector('#display'), choices=document.querySelector('#choices'), detail=document.querySelector('#detail'), filters=document.querySelector('#filters');
+let filter=-1, opened=null;
+let plans={};
+try{plans=JSON.parse(localStorage.getItem('tutto-menu-v1'))||{}}catch{}
+days.forEach((name,index)=>day.add(new Option(name,index)));
+const limits={0:10,1:16};
+const defaults=(index)=>catalog.filter(dish=>dish.rotation.includes(String(index))).map(dish=>dish.id);
+const selected=(index=day.value)=>Array.isArray(plans[index])?plans[index]:defaults(index);
+function save(ids){plans[day.value]=ids;try{localStorage.setItem('tutto-menu-v1',JSON.stringify(plans))}catch{}}
+const palettes=[
+ ['#32541e','#68973e','#94ad59','#b4c873'],['#4b681c','#819342','#b8c25d','#d0d484'],['#8c3421','#d95830','#e4a03a','#749546'],['#798341','#d8d3a0','#79544f','#e6dfaf'],['#a57c42','#dcb572','#efcb8e','#71823c'],['#b58c58','#d9c19c','#eee2b8','#878e4c'],['#925021','#e08237','#e5ae60','#64783b'],['#6d522b','#cd8a71','#e3b967','#858143'],['#752818','#c13e2a','#e36545','#617f36'],['#60522d','#7e8d43','#9d9551','#cfb273']
+];
+const hotPalettes=[
+ ['#b4a88d','#e0dac4','#f7ead0','#fffae7'],['#82643c','#ac8d57','#d3b67a','#587c35'],['#4d251a','#77402a','#a65e38','#c58950'],['#203618','#427735','#639340','#869749'],['#725337','#a97741','#d3a65d','#647f3b'],['#946c38','#c09857','#e2bd7a','#88513c'],['#9c592f','#c98c48','#edc373','#ac7438'],['#744129','#9f6039','#cb8e59','#dca87a'],['#9a5c32','#bb824c','#d7a463','#eed4a4'],['#882d20','#bb4a2b','#e5a75d','#f0ca87'],['#893e26','#cb6c36','#e4a658','#f4d48a'],['#8f4127','#bc7438','#d99750','#f0c978']
+];
+const artwork=new Map();
+function food(d){
+ if(artwork.has(d.id))return artwork.get(d.id);
+ const index=d.id.startsWith('custom-')?0:Number(d.id.split('-')[1]);
+ const palette=d.group===0?palettes[index]:d.group===1?hotPalettes[index]:d.group===2?['#3e2118','#794329','#9d5834','#c48753']:d.group===3?['#472624','#773436','#a95349','#c88262']:['#66402a','#9b5f38','#c28b55','#f1ce92'];
+ let seed=(d.group+1)*191+index*37;
+ const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ let shapes='';
+ for(let i=0;i<310;i++){
+ const x=rand()*150,y=rand()*108,r=1+rand()*(d.group===0&&index<2?11:4),fill=palette[Math.floor(rand()*4)];
+ shapes+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+r.toFixed(1)+'" ry="'+(r*(.35+rand()*.55)).toFixed(1)+'" transform="rotate('+Math.round(rand()*180)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+fill+'" stroke="#321c12" stroke-opacity=".18" stroke-width=".5"/>';
+ }
+ if(d.group===2)shapes+='<path d="M30 80L64 19m-17 71 34-68m-16 71 35-68m-16 67 33-61" stroke="#2e190f" opacity=".6" stroke-width="4"/>';
+ const svg='<svg viewBox="0 0 150 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="150" height="108" fill="'+palette[0]+'"/>'+shapes+'</svg>';
+ artwork.set(d.id,svg);return svg;
+}
+let added=null;
+function updateButtons(){
+ document.querySelectorAll('#days button').forEach((button,index)=>button.setAttribute('aria-pressed',String(index)===day.value));
+}
+function render(){
+ const ids=selected();
+ const active=ids.map(id=>catalog.find(d=>d.id===id)).filter(Boolean);
+ const count=groups.map((_,group)=>active.filter(d=>d.group===group).length);
+ document.querySelector('#counts').textContent=days[day.value]+' · '+count[1]+'/16 quentes · '+count[0]+'/10 frias · '+active.length+' opções no total';
+ choices.innerHTML=groups.map((name,group)=>'<fieldset '+(filter>=0&&filter!==group?'hidden':'')+'><legend>'+name+'</legend>'+catalog.filter(d=>d.group===group).map(d=>'<label><input type="checkbox" value="'+d.id+'" '+(ids.includes(d.id)?'checked':count[group]>=limits[group]?'disabled':'')+'><span>'+escapeHtml(d.name)+'</span></label><button type="button" class="hint" data-edit="'+d.id+'">Editar ficha</button>').join('')+'</fieldset>').join('');
+ display.innerHTML=groups.map((name,group)=>{
+ if(filter>=0&&filter!==group)return '';
+ const items=active.filter(d=>d.group===group);
+ return '<section class="station"><h3>'+name+'</h3><div class="grid">'+(items.length?items.map((d,i)=>'<button class="pan '+(added===d.id?'enter':'')+'" type="button" aria-expanded="'+(opened===d.id)+'" data-dish="'+d.id+'"><span class="tray">'+(d.photo?'<img alt="" src="'+escapeHtml(d.photo)+'">':food(d))+'</span><span class="label-strip">'+escapeHtml(d.name)+'<small>'+String(i+1).padStart(2,'0')+'</small></span></button>').join(''):'<p>Bancada vazia. Escolha um item no catálogo.</p>')+'</div></section>';
+ }).join('');
+ const dish=active.find(d=>d.id===opened);
+ detail.hidden=!dish;
+ if(dish)detail.innerHTML='<strong>'+escapeHtml(dish.name)+'</strong>'+[['Descrição',dish.note],['Ingredientes',dish.ingredients],['Modo de preparo',dish.process],['Observações',dish.extra]].filter(([,value])=>value).map(([label,value])=>'<p class="dish-info"><b>'+label+'</b><br>'+escapeHtml(value)+'</p>').join('')+'<button type="button" data-edit="'+dish.id+'">Editar ficha</button> <button id="remove" type="button">Retirar do dia</button>';
+ added=null;
+ updateButtons();
+}
+function changeDay(index){day.value=index;opened=null;render()}
+days.forEach((name,index)=>{
+ const button=document.createElement('button');button.textContent=name;button.onclick=()=>changeDay(index);document.querySelector('#days').append(button);
+});
+['Todas',...groups].forEach((name,index)=>{
+ const button=document.createElement('button');button.textContent=name;button.setAttribute('aria-pressed',index===0);
+ button.onclick=()=>{filter=index-1;opened=null;Array.from(filters.children).forEach((child,i)=>child.setAttribute('aria-pressed',i===index));render()};filters.append(button);
+});
+document.querySelector('#reset').onclick=()=>{opened=null;save(defaults(day.value));render()};
+function toggle(id,include){
+ const ids=new Set(selected());
+ if(include){
+ const dish=catalog.find(item=>item.id===id);
+ if(!dish||[...ids].filter(item=>catalog.find(d=>d.id===item)?.group===dish.group).length>=limits[dish.group])return;
+ ids.add(id);added=id;
+ }else ids.delete(id);
+ opened=null;save([...ids]);render();
+}
+document.querySelector('#buffet').addEventListener('click',event=>{const button=event.target.closest('[data-edit]');if(button)editDish(button.dataset.edit)});
+choices.onchange=event=>{const input=event.target;toggle(input.value,input.checked);choices.querySelector('input[value="'+input.value+'"]').focus()};
+display.onclick=event=>{
+ const button=event.target.closest('[data-dish]');if(!button)return;
+ const id=button.dataset.dish;opened=opened===id?null:id;render();display.querySelector('[data-dish="'+id+'"]').focus();
+};
+detail.onclick=event=>{if(event.target.id==='remove'){const id=opened;toggle(id,false);choices.querySelector('input[value="'+id+'"]').focus()}};
+function week(){
+ return days.map((name,index)=>({name,stations:groups.map((group,g)=>({group,items:selected(index).map(id=>catalog.find(d=>d.id===id)).filter(d=>d?.group===g)}))}));
+}
+document.querySelector('#export').onclick=()=>{
+ const rows=[['Dia','Estação','Prato','Nota de serviço','Ingredientes','Modo de preparo','Observações']];
+ for(const day of week())for(const station of day.stations){
+ if(!station.items.length)rows.push([day.name,station.group,'—','','','','']);
+ for(const dish of station.items)rows.push([day.name,station.group,dish.name,dish.note,dish.ingredients||'',dish.process||'',dish.extra||'']);
+ }
+ const csv=rows.map(row=>row.map(value=>'"'+value.replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['﻿',csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='Tutto-cardapio-semanal.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+document.querySelector('#print').onclick=()=>{
+ const sheet=document.querySelector('#print-week');
+ sheet.innerHTML='<h1 style="font-size:30pt">Tutto · Cardápio semanal</h1>'+week().map(day=>'<section><h2 style="font-size:18pt">'+day.name+'</h2>'+day.stations.map(station=>'<p><strong>'+station.group+'</strong> — '+(station.items.map(d=>escapeHtml(d.name)).join(', ')||'—')+'</p>').join('')+'</section>').join('');
+ document.body.classList.add('print-week');sheet.hidden=false;
+ try{window.print()}finally{sheet.hidden=true;document.body.classList.remove('print-week')}
+};
+const slot=document.querySelector('#slot');
+const saveSlot=document.querySelector('#save-slot'), loadSlot=document.querySelector('#load-slot');
+const slotStatus=document.querySelector('#slot-status');
+let versions={};
+for(let i=1;i<=10;i++)slot.add(new Option('Espaço '+i,i));
+function showSlots(message){
+ for(const option of slot.options){
+ const version=versions[option.value];
+ option.textContent='Espaço '+option.value+' · '+(version?new Date(version.savedAt).toLocaleString('pt-BR'):'vazio');
+ }
+ saveSlot.disabled=false;
+ loadSlot.disabled=!versions[slot.value];
+ slotStatus.textContent=message|| (versions[slot.value]?'Versão disponível neste navegador.':'Espaço vazio.');
+}
+const database=new Promise((resolve,reject)=>{
+ const request=indexedDB.open('tutto-menu-versions',1);
+ request.onupgradeneeded=()=>request.result.createObjectStore('versions');
+ request.onsuccess=()=>resolve(request.result);
+ request.onerror=()=>reject(request.error);
+});
+async function versionTransaction(mode,action){
+ const db=await database;
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('versions',mode);
+ const request=action(tx.objectStore('versions'));
+ tx.oncomplete=()=>resolve(request.result);
+ tx.onabort=()=>reject(tx.error);
+ });
+}
+versionTransaction('readonly',store=>store.get('slots')).then(result=>{versions=result||{};showSlots()}).catch(()=>{slotStatus.textContent='Este navegador não conseguiu abrir os espaços de salvamento.'});
+slot.onchange=()=>{if(!saveSlot.disabled)showSlots()};
+saveSlot.onclick=async()=>{
+ const key=slot.value;
+ if(versions[key]&&!confirm('Substituir a versão no espaço '+key+'?'))return;
+ saveSlot.disabled=loadSlot.disabled=true;
+ const version={savedAt:Date.now(),plans:Object.fromEntries(days.map((_,i)=>[i,selected(i)])),edits};
+ try{
+ const next={...versions,[key]:version};
+ await versionTransaction('readwrite',store=>store.put(next,'slots'));
+ versions=next;
+ showSlots('Versão salva no espaço '+key+'.');
+ }catch{showSlots('Falha ao salvar. Verifique o espaço disponível no navegador.')}
+};
+loadSlot.onclick=()=>{
+ const key=slot.value;
+ if(!versions[key]||!confirm('Carregar o espaço '+key+' e substituir a edição atual?'))return;
+ const version=structuredClone(versions[key]);
+ const keys=['tutto-menu-v1','tutto-dishes-v1'];
+ const previous=keys.map(key=>localStorage.getItem(key));
+ try{
+ localStorage.setItem(keys[0],JSON.stringify(version.plans));
+ localStorage.setItem(keys[1],JSON.stringify(version.edits));
+ }catch{
+ keys.forEach((key,i)=>{try{previous[i]===null?localStorage.removeItem(key):localStorage.setItem(key,previous[i])}catch{}});
+ showSlots('Falha ao carregar a versão. Verifique o espaço disponível no navegador.');
+ return;
+ }
+ plans=version.plans;edits=version.edits;opened=null;rebuildCatalog();render();
+ showSlots('Versão do espaço '+key+' carregada.');
+};
+render();
+</script></html>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5fc73a3af43e98c',t:'MTc5NTU2NTY1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5fc73a3af43e98c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
