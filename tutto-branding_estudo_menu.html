@@ -8,9 +8,9 @@ dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;background:#f8efdd;co
 <main><header><div class="eyebrow">Tutto Ristorante · Galeria Shopping · Bocaiúva</div><h1>Estudo de Menu</h1><p>Clássicos de casa, ilhas gastronômicas em pequenas levas e grelha finalizada na hora. A variedade acontece ao longo da semana.</p></header>
 <section class="board" id="buffet"><div class="eyebrow">Planejamento semanal · Vista superior</div><h2>Monte o buffet</h2><p>Escolha um dia e marque os pratos no catálogo. Cada escolha ocupa uma posição na bancada. Clique na cuba para ver a nota de serviço ou retirar o prato.</p>
 <div class="daytabs" id="days" aria-label="Dias da semana"></div><select id="day" hidden></select>
-<div class="controls"><button id="reset">Restaurar sugestão do dia</button></div>
+<div class="controls"><button id="reset">Restaurar sugestão do dia</button><button id="edit-scheme" type="button">Editar quantidades do dia</button></div>
 <div class="controls" id="filters" aria-label="Filtrar estações"></div><p id="counts" aria-live="polite"></p>
-<div class="layout"><aside class="catalog"><h3>Catálogo de pratos</h3><button id="add-dish" type="button">+ Adicionar prato ou produto</button><p class="hint">Planejamento por dia: até 5 saladas, 4 bases e 5 guarnições. Selecione as proteínas conforme a programação.</p><div class="catalog-list" id="choices"></div></aside><div><div id="detail" hidden></div><div id="display"></div></div></div>
+<div class="layout"><aside class="catalog"><h3>Catálogo de pratos</h3><button id="add-dish" type="button">+ Adicionar prato ou produto</button><p class="hint">Selecione os pratos conforme a quantidade definida para este dia.</p><div class="catalog-list" id="choices"></div></aside><div><div id="detail" hidden></div><div id="display"></div></div></div>
 <div class="week-export"><h3>Versões salvas</h3><p>Cada espaço guarda os sete dias, as fichas e as fotos na sua conta Tutto.</p><div class="controls"><label for="slot">Espaço</label><select id="slot"></select><button id="save-slot" disabled>Salvar</button><button id="load-slot" disabled>Carregar</button></div><p id="slot-status" role="status">Abrindo versões…</p><h3>Programação semanal</h3><p>As escolhas de cada dia ficam salvas na sua conta Tutto. Exporte os sete dias em um único arquivo.</p><div class="controls"><button id="export">Exportar cardápio · CSV</button><button id="print">Imprimir semana / PDF</button></div></div></section>
 <h2>Da cozinha ao balcão</h2><div class="notes">
 <article><h3>Ilhas de alta rotatividade</h3><p>Planejar até 14–16 cubas quentes e 8–10 opções frias conforme a demanda. Começar com uma exposição enxuta e repor em pequenas levas, em GN 1/2 ou GN 1/3 conforme o equipamento e a saída do prato. Usar bowls inclinados e travessas rasas no frio, com conservação adequada.</p></article>
@@ -19,7 +19,8 @@ dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;background:#f8efdd;co
 <article><h3>Fichas do Chef Gustavo</h3><p>Registrar rendimento, porção, custo por porção, tamanho da leva, horário de saída, parâmetros de conservação e alergênicos. Durante o piloto, medir sobras, frequência de reposição e tempo de espera. Cruzar os dados com vendas para ajustar o CMV e a escala da grelha.</p></article>
 <article><h3>Do almoço ao happy hour</h3><p>Compartilhar a chopeira e uma seleção curta de vinhos em taça com o serviço noturno. Definir as sobremesas da semana após testar rendimento e saída. As opções exibidas no simulador são propostas para degustação.</p></article></div>
 <footer><a href="./">Voltar à identidade Tutto</a></footer></main><article id="print-week" hidden></article>
-<dialog id="editor"><form id="dish-form"><h2>Ficha do prato</h2><label id="new-station" hidden style="display:none">Estação<select name="station"></select></label><label>Nome<input name="name" required></label><label>Descrição / serviço<textarea name="note"></textarea></label><label>Ingredientes<textarea name="ingredients"></textarea></label><label>Modo de preparo<textarea name="process"></textarea></label><label>Equipamentos e Utensílios<textarea name="equipment"></textarea></label><label>Alergênicos, rendimento e outras observações<textarea name="extra"></textarea></label><label>Foto do prato<input name="photoFile" type="file" accept="image/*"></label><label><span><input name="removePhoto" type="checkbox"> Remover foto atual</span></label><p id="edit-status" role="status"></p><div class="controls"><button>Salvar ficha</button><button type="button" id="cancel-edit">Cancelar</button></div></form></dialog><script>(async()=>{
+<dialog id="editor"><form id="dish-form"><h2>Ficha do prato</h2><label>Tipo do prato<select name="station" required></select></label><label>Nome<input name="name" required></label><label>Descrição / serviço<textarea name="note"></textarea></label><label>Ingredientes<textarea name="ingredients"></textarea></label><label>Modo de preparo<textarea name="process"></textarea></label><label>Equipamentos e Utensílios<textarea name="equipment"></textarea></label><label>Alergênicos, rendimento e outras observações<textarea name="extra"></textarea></label><label>Foto do prato<input name="photoFile" type="file" accept="image/*"></label><label><span><input name="removePhoto" type="checkbox"> Remover foto atual</span></label><p id="edit-status" role="status"></p><div class="controls"><button>Salvar ficha</button><button type="button" id="cancel-edit">Cancelar</button></div></form></dialog>
+<dialog id="quota-editor"><form id="quota-form"><h2>Quantidade de pratos</h2><p id="quota-day-label"></p><div id="quota-fields"></div><p id="quota-status" role="status"></p><div class="controls"><button>Salvar esquema</button><button type="button" id="cancel-quota">Cancelar</button></div></form></dialog><script>(async()=>{
 const loginUrl='/tutto/login.php?next='+encodeURIComponent(location.pathname+location.search);
 const auth=await fetch('/tutto/api/auth.php?action=me',{credentials:'same-origin',cache:'no-store'});
 if(!auth.ok){location.replace(loginUrl);return}
@@ -29,19 +30,22 @@ async function getSlots(){const db=await openSharedDB();return new Promise((reso
 async function putSlots(value){const db=await openSharedDB();return new Promise((resolve,reject)=>{const tx=db.transaction('versions','readwrite');tx.objectStore('versions').put(value,'slots');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 const stateUrl='/tutto/api/state.php';
 const asMap=value=>Array.isArray(value)?Object.fromEntries(value.map((item,index)=>[index,item])):value&&typeof value==='object'?value:{};
-async function readRemote(){const r=await fetch(stateUrl,{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('Não foi possível ler o menu compartilhado.');const data=await r.json();data.plans=asMap(data.plans);data.edits=asMap(data.edits);data.versions=asMap(data.versions);return data}
-async function writeRemote(state){const payload={plans:asMap(state.plans),edits:asMap(state.edits),versions:asMap(state.versions)};const r=await fetch(stateUrl,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('Não foi possível salvar as alterações no servidor.')}
+const quotaDefaults={0:{0:5,1:4,2:5,3:4,4:5,5:2},1:{0:5,1:4,2:5,3:4,4:5,5:2},2:{0:5,1:4,2:5,3:4,4:5,5:2},3:{0:5,1:4,2:5,3:4,4:5,5:2},4:{0:5,1:4,2:5,3:4,4:5,5:2},5:{0:5,1:4,2:5,3:4,4:5,5:2},6:{0:5,1:4,2:5,3:4,4:5,5:2}};
+function normalizeQuotas(value){const source=asMap(value),out={};for(let d=0;d<7;d++){const row=asMap(source[d]);out[d]={...quotaDefaults[d]};for(let g=0;g<6;g++){const n=Number(row[g]);if(Number.isInteger(n)&&n>=0&&n<=50)out[d][g]=n}}return out}
+async function readRemote(){const r=await fetch(stateUrl,{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('Não foi possível ler o menu compartilhado.');const data=await r.json();data.plans=asMap(data.plans);data.edits=asMap(data.edits);data.versions=asMap(data.versions);data.quotas=normalizeQuotas(data.quotas);return data}
+async function writeRemote(state){const payload={plans:asMap(state.plans),edits:asMap(state.edits),versions:asMap(state.versions),quotas:normalizeQuotas(state.quotas)};const r=await fetch(stateUrl,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('Não foi possível salvar as alterações no servidor.')}
 const localPlans=JSON.parse(localStorage.getItem('tutto-menu-v2')||localStorage.getItem('tutto-menu-v1')||'{}');
 const localEdits=JSON.parse(localStorage.getItem('tutto-dishes-v2')||localStorage.getItem('tutto-dishes-v1')||'{}');
+const localQuotas=normalizeQuotas(JSON.parse(localStorage.getItem('tutto-menu-quotas-v1')||'{}'));
 let localSlots={};try{localSlots=await getSlots()}catch{}
 let remote=await readRemote();
-if(remote.initialized){localStorage.setItem('tutto-menu-v2',JSON.stringify(remote.plans||{}));localStorage.setItem('tutto-dishes-v2',JSON.stringify(remote.edits||{}));await putSlots(remote.versions||{})}
-else{await writeRemote({plans:localPlans,edits:localEdits,versions:localSlots})}
-const fingerprint=state=>JSON.stringify([state.plans||{},state.edits||{},state.versions||{}]);
-let syncedFingerprint=fingerprint(remote.initialized?remote:{plans:localPlans,edits:localEdits,versions:localSlots}),remoteUpdatedAt=remote.updated_at||null;
-const readLocal=async()=>({plans:JSON.parse(localStorage.getItem('tutto-menu-v2')||'{}'),edits:JSON.parse(localStorage.getItem('tutto-dishes-v2')||'{}'),versions:await getSlots()});
+if(remote.initialized){localStorage.setItem('tutto-menu-v2',JSON.stringify(remote.plans||{}));localStorage.setItem('tutto-dishes-v2',JSON.stringify(remote.edits||{}));localStorage.setItem('tutto-menu-quotas-v1',JSON.stringify(remote.quotas));await putSlots(remote.versions||{})}
+else{localStorage.setItem('tutto-menu-quotas-v1',JSON.stringify(localQuotas));await writeRemote({plans:localPlans,edits:localEdits,versions:localSlots,quotas:localQuotas})}
+const fingerprint=state=>JSON.stringify([state.plans||{},state.edits||{},state.versions||{},normalizeQuotas(state.quotas)]);
+let syncedFingerprint=fingerprint(remote.initialized?remote:{plans:localPlans,edits:localEdits,versions:localSlots,quotas:localQuotas}),remoteUpdatedAt=remote.updated_at||null;
+const readLocal=async()=>({plans:JSON.parse(localStorage.getItem('tutto-menu-v2')||'{}'),edits:JSON.parse(localStorage.getItem('tutto-dishes-v2')||'{}'),versions:await getSlots(),quotas:normalizeQuotas(JSON.parse(localStorage.getItem('tutto-menu-quotas-v1')||'{}'))});
 let busy=false,knownUpdatedAt=remoteUpdatedAt;
-async function applyRemote(fresh){const next={plans:asMap(fresh.plans),edits:asMap(fresh.edits),versions:asMap(fresh.versions)};localStorage.setItem('tutto-menu-v2',JSON.stringify(next.plans));localStorage.setItem('tutto-dishes-v2',JSON.stringify(next.edits));await putSlots(next.versions);plans=next.plans;edits=next.edits;versions=next.versions;opened=null;rebuildCatalog();render();showSlots('Menu atualizado em outro dispositivo.');syncedFingerprint=fingerprint(next);knownUpdatedAt=fresh.updated_at||knownUpdatedAt}
+async function applyRemote(fresh){const next={plans:asMap(fresh.plans),edits:asMap(fresh.edits),versions:asMap(fresh.versions),quotas:normalizeQuotas(fresh.quotas)};localStorage.setItem('tutto-menu-v2',JSON.stringify(next.plans));localStorage.setItem('tutto-dishes-v2',JSON.stringify(next.edits));localStorage.setItem('tutto-menu-quotas-v1',JSON.stringify(next.quotas));await putSlots(next.versions);plans=next.plans;edits=next.edits;versions=next.versions;quotas=next.quotas;opened=null;rebuildCatalog();render();showSlots('Menu atualizado em outro dispositivo.');syncedFingerprint=fingerprint(next);knownUpdatedAt=fresh.updated_at||knownUpdatedAt}
 setInterval(async()=>{if(busy)return;busy=true;try{const local=await readLocal(),fp=fingerprint(local);if(fp!==syncedFingerprint){await writeRemote(local);syncedFingerprint=fp;const fresh=await readRemote();knownUpdatedAt=fresh.updated_at||knownUpdatedAt}
 else{const fresh=await readRemote();if(fresh.initialized&&fresh.updated_at&&knownUpdatedAt&&fresh.updated_at!==knownUpdatedAt){await applyRemote(fresh)}else knownUpdatedAt=fresh.updated_at||knownUpdatedAt}}
 catch(e){console.error('Tutto sync:',e)}finally{busy=false}},1800);
@@ -62,16 +66,16 @@ function rebuildCatalog(){
 }
 }
 rebuildCatalog();
-const stationLabel=document.querySelector('#new-station');
+const stationLabel=form.querySelector('select[name="station"]').closest('label');
 groups.forEach((name,index)=>form.elements.station.add(new Option(name,index)));
 let editing;
 document.querySelector('#add-dish').onclick=()=>editDish();
 function editDish(id){
  editing=id?catalog.find(d=>d.id===id):null;
  form.reset();
- stationLabel.style.display=editing?'none':'grid';
- stationLabel.hidden=Boolean(editing);
- if(!editing&&filter>=0)form.elements.station.value=filter;
+ stationLabel.style.display='grid';
+ stationLabel.hidden=false;
+ form.elements.station.value=String(editing?.group??(filter>=0?filter:0));
  for(const key of fields)form.elements[key].value=editing?.[key]??'';
  document.querySelector('#edit-status').textContent='';
  editor.showModal();
@@ -82,6 +86,7 @@ form.onsubmit=async event=>{
  const isNew=!editing;
  const group=Number(form.elements.station.value);
  const dish=editing??{id:'custom-'+crypto.randomUUID(),group,rotation:''};
+ if(editing&&group!==editing.group){for(let index=0;index<days.length;index++){const ids=selected(index);if(ids.includes(dish.id)&&ids.filter(id=>id!==dish.id&&catalog.find(item=>item.id===id)?.group===group).length>=quotaFor(index,group)){document.querySelector('#edit-status').textContent=days[index]+' já atingiu a quantidade definida para '+groups[group]+'. Ajuste o esquema do dia antes de mudar a categoria.';return}}}
  const button=form.querySelector('button');
  button.disabled=true;
  try{
@@ -97,7 +102,7 @@ form.onsubmit=async event=>{
  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
  bitmap.close();values.photo=canvas.toDataURL('image/jpeg',.78);
  }
- if(dish.id.startsWith('custom-'))values.group=dish.group;
+ values.group=group;
  const next={...edits,[dish.id]:values};
  localStorage.setItem('tutto-dishes-v2',JSON.stringify(next));
  edits=next;Object.assign(dish,values);
@@ -105,7 +110,7 @@ form.onsubmit=async event=>{
  catalog.push(dish);
  if(filter>=0&&filter!==dish.group){filter=-1;Array.from(filters.children).forEach((child,index)=>child.setAttribute('aria-pressed',String(index===0)))}
  const ids=new Set(selected()),groupCount=[...ids].filter(item=>catalog.find(d=>d.id===item)?.group===dish.group).length;
- if(groupCount<(limits[dish.group]??Infinity)){ids.add(dish.id);save([...ids]);}
+ if(groupCount<quotaFor(day.value,dish.group)){ids.add(dish.id);save([...ids]);}
  }
  editor.close();render();
  }catch(error){document.querySelector('#edit-status').textContent=error.name==='QuotaExceededError'?'O navegador está sem espaço. Tente uma foto menor ou remova fotos antigas.':error.message;}
@@ -117,9 +122,18 @@ let plans={},legacyPlans=readStore('tutto-menu-v1',{}),currentPlans=readStore('t
 for(const [index,ids] of Object.entries(legacyPlans))if(!Array.isArray(currentPlans[index])&&Array.isArray(ids))currentPlans[index]=ids.map(id=>legacyIdMap[id]||catalog.find(d=>d.id===id)?.id||(id.startsWith('custom-')?id:null)).filter(Boolean);
 plans=currentPlans;try{localStorage.setItem('tutto-menu-v2',JSON.stringify(plans))}catch{}
 days.forEach((name,index)=>day.add(new Option(name,index)));
-const limits={0:5,1:4,2:5};
+let quotas=normalizeQuotas(readStore('tutto-menu-quotas-v1',{}));
+const quotaFor=(dayIndex,group)=>Number(quotas?.[dayIndex]?.[group]??quotaDefaults[dayIndex]?.[group]??0);
+const quotaDialog=document.querySelector('#quota-editor'),quotaForm=document.querySelector('#quota-form');
+const quotaFields=document.querySelector('#quota-fields'),quotaStatus=document.querySelector('#quota-status');
+quotaFields.innerHTML=groups.map((name,index)=>'<label>'+escapeHtml(name)+'<input name="group-'+index+'" type="number" min="0" max="50" step="1" required></label>').join('');
+function openQuotaEditor(){document.querySelector('#quota-day-label').textContent=days[day.value]+' · quantidades máximas por grupo';quotaStatus.textContent='';for(let group=0;group<groups.length;group++)quotaForm.elements['group-'+group].value=quotaFor(day.value,group);quotaDialog.showModal()}
+document.querySelector('#edit-scheme').onclick=openQuotaEditor;
+document.querySelector('#cancel-quota').onclick=()=>quotaDialog.close();
+quotaForm.onsubmit=event=>{event.preventDefault();const next={};for(let group=0;group<groups.length;group++){const value=Number(quotaForm.elements['group-'+group].value);if(!Number.isInteger(value)||value<0||value>50){quotaStatus.textContent='Informe quantidades inteiras entre 0 e 50.';return}next[group]=value}const counts=groups.map((_,group)=>selected().filter(id=>catalog.find(d=>d.id===id)?.group===group).length);const full=groups.findIndex((_,group)=>counts[group]>next[group]);if(full>=0){quotaStatus.textContent='Retire pratos de '+groups[full]+' ou aumente a quantidade desse grupo antes de salvar.';return}quotas={...quotas,[day.value]:next};localStorage.setItem('tutto-menu-quotas-v1',JSON.stringify(quotas));quotaDialog.close();render()};
 const defaults=(index)=>catalog.filter(dish=>dish.rotation.includes(String(index))).map(dish=>dish.id);
-const selected=(index=day.value)=>Array.isArray(plans[index])?plans[index]:defaults(index);
+const fitToQuotas=(ids,index)=>{const counts=groups.map(()=>0);return ids.filter(id=>{const group=catalog.find(d=>d.id===id)?.group;if(!Number.isInteger(group)||counts[group]>=quotaFor(index,group))return false;counts[group]++;return true})};
+const selected=(index=day.value)=>Array.isArray(plans[index])?plans[index]:fitToQuotas(defaults(index),index);
 function save(ids){plans[day.value]=ids;try{localStorage.setItem('tutto-menu-v2',JSON.stringify(plans))}catch{}}
 const palettes=[
  ['#32541e','#68973e','#94ad59','#b4c873'],['#4b681c','#819342','#b8c25d','#d0d484'],['#8c3421','#d95830','#e4a03a','#749546'],['#798341','#d8d3a0','#79544f','#e6dfaf'],['#a57c42','#dcb572','#efcb8e','#71823c'],['#b58c58','#d9c19c','#eee2b8','#878e4c'],['#925021','#e08237','#e5ae60','#64783b'],['#6d522b','#cd8a71','#e3b967','#858143'],['#752818','#c13e2a','#e36545','#617f36'],['#60522d','#7e8d43','#9d9551','#cfb273']
@@ -151,8 +165,8 @@ function render(){
  const ids=selected();
  const active=ids.map(id=>catalog.find(d=>d.id===id)).filter(Boolean);
  const count=groups.map((_,group)=>active.filter(d=>d.group===group).length);
- document.querySelector('#counts').textContent=days[day.value]+' · Saladas '+count[0]+'/5 · Bases '+count[1]+'/4 · Guarnições '+count[2]+'/5 · '+count[3]+' proteínas · '+active.length+' opções no total';
- choices.innerHTML=groups.map((name,group)=>'<fieldset '+(filter>=0&&filter!==group?'hidden':'')+'><legend>'+name+'</legend>'+catalog.filter(d=>d.group===group).map(d=>'<label><input type="checkbox" value="'+d.id+'" '+(ids.includes(d.id)?'checked':count[group]>=limits[group]?'disabled':'')+'><span>'+escapeHtml(d.name)+'</span></label><button type="button" class="hint" data-edit="'+d.id+'">Editar ficha</button>').join('')+'</fieldset>').join('');
+ document.querySelector('#counts').textContent=days[day.value]+' · '+groups.map((name,group)=>name+' '+count[group]+'/'+quotaFor(day.value,group)).join(' · ')+' · '+active.length+' opções no total';
+ choices.innerHTML=groups.map((name,group)=>'<fieldset '+(filter>=0&&filter!==group?'hidden':'')+'><legend>'+name+'</legend>'+catalog.filter(d=>d.group===group).map(d=>'<label><input type="checkbox" value="'+d.id+'" '+(ids.includes(d.id)?'checked':count[group]>=quotaFor(day.value,group)?'disabled':'')+'><span>'+escapeHtml(d.name)+'</span></label><button type="button" class="hint" data-edit="'+d.id+'">Editar ficha</button>').join('')+'</fieldset>').join('');
  display.innerHTML=groups.map((name,group)=>{
  if(filter>=0&&filter!==group)return '';
  const items=active.filter(d=>d.group===group);
@@ -172,12 +186,12 @@ days.forEach((name,index)=>{
  const button=document.createElement('button');button.textContent=name;button.setAttribute('aria-pressed',index===0);
  button.onclick=()=>{filter=index-1;opened=null;Array.from(filters.children).forEach((child,i)=>child.setAttribute('aria-pressed',i===index));render()};filters.append(button);
 });
-document.querySelector('#reset').onclick=()=>{opened=null;save(defaults(day.value));render()};
+document.querySelector('#reset').onclick=()=>{opened=null;save(fitToQuotas(defaults(day.value),day.value));render()};
 function toggle(id,include){
  const ids=new Set(selected());
  if(include){
  const dish=catalog.find(item=>item.id===id);
- if(!dish||[...ids].filter(item=>catalog.find(d=>d.id===item)?.group===dish.group).length>=limits[dish.group])return;
+ if(!dish||[...ids].filter(item=>catalog.find(d=>d.id===item)?.group===dish.group).length>=quotaFor(day.value,dish.group))return;
  ids.add(id);added=id;
  }else ids.delete(id);
  opened=null;save([...ids]);render();
@@ -243,7 +257,7 @@ saveSlot.onclick=async()=>{
  const key=slot.value;
  if(versions[key]&&!confirm('Substituir a versão no espaço '+key+'?'))return;
  saveSlot.disabled=loadSlot.disabled=true;
- const version={savedAt:Date.now(),plans:Object.fromEntries(days.map((_,i)=>[i,selected(i)])),edits};
+ const version={savedAt:Date.now(),plans:Object.fromEntries(days.map((_,i)=>[i,selected(i)])),edits,quotas:structuredClone(quotas)};
  try{
  const next={...versions,[key]:version};
  await versionTransaction('readwrite',store=>store.put(next,'slots'));
@@ -255,17 +269,18 @@ loadSlot.onclick=()=>{
  const key=slot.value;
  if(!versions[key]||!confirm('Carregar o espaço '+key+' e substituir a edição atual?'))return;
  const version=structuredClone(versions[key]);
- const keys=['tutto-menu-v2','tutto-dishes-v2'];
+ const keys=['tutto-menu-v2','tutto-dishes-v2','tutto-menu-quotas-v1'];
  const previous=keys.map(key=>localStorage.getItem(key));
  try{
  localStorage.setItem(keys[0],JSON.stringify(version.plans));
  localStorage.setItem(keys[1],JSON.stringify(version.edits));
+ localStorage.setItem(keys[2],JSON.stringify(normalizeQuotas(version.quotas||quotas)));
  }catch{
  keys.forEach((key,i)=>{try{previous[i]===null?localStorage.removeItem(key):localStorage.setItem(key,previous[i])}catch{}});
  showSlots('Falha ao carregar a versão. Verifique o espaço disponível no navegador.');
  return;
  }
- plans=version.plans;edits=version.edits;opened=null;rebuildCatalog();render();
+ plans=version.plans;edits=version.edits;quotas=normalizeQuotas(version.quotas||quotas);opened=null;rebuildCatalog();render();
  showSlots('Versão do espaço '+key+' carregada.');
 };
 render();
